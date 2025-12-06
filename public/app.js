@@ -103,14 +103,24 @@ function createGame() {
 }
 
 // Oyun oluşturma ekranını göster
-function showCreateScreen() {
+async function showCreateScreen() {
     showScreen('create-screen');
+
+    // Sunucunun IP adresini al
+    let serverUrl = window.location.origin;
+    try {
+        const response = await fetch('/api/server-info');
+        const serverInfo = await response.json();
+        serverUrl = serverInfo.url;
+    } catch (error) {
+        console.error('Sunucu bilgisi alınamadı, localhost kullanılıyor:', error);
+    }
 
     // QR kod oluştur
     const qrContainer = document.getElementById('qr-container');
     qrContainer.innerHTML = '';
 
-    const gameUrl = `${window.location.origin}?game=${gameId}`;
+    const gameUrl = `${serverUrl}?game=${gameId}`;
     new QRCode(qrContainer, {
         text: gameUrl,
         width: 256,

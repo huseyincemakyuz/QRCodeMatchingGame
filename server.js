@@ -2,6 +2,7 @@ const express = require('express');
 const http = require('http');
 const WebSocket = require('ws');
 const path = require('path');
+const os = require('os');
 const { v4: uuidv4 } = require('uuid');
 
 const app = express();
@@ -10,12 +11,36 @@ const wss = new WebSocket.Server({ server });
 
 const PORT = process.env.PORT || 3000;
 
+// Yerel ağ IP adresini al
+function getLocalIpAddress() {
+    const interfaces = os.networkInterfaces();
+    for (const name of Object.keys(interfaces)) {
+        for (const iface of interfaces[name]) {
+            // IPv4 ve dahili olmayan adresleri filtrele
+            if (iface.family === 'IPv4' && !iface.internal) {
+                return iface.address;
+            }
+        }
+    }
+    return 'localhost';
+}
+
 // Oyun durumları
 const games = new Map();
 const playerConnections = new Map();
 
 // Statik dosyaları sun
 app.use(express.static(path.join(__dirname, 'public')));
+
+// API endpoint - Sunucu IP adresini döndür
+app.get('/api/server-info', (req, res) => {
+    const localIp = getLocalIpAddress();
+    res.json({
+        ip: localIp,
+        port: PORT,
+        url: `http://${localIp}:${PORT}`
+    });
+});
 
 // Oyun oluştur
 function createGame() {
@@ -335,6 +360,12 @@ wss.on('connection', (ws) => {
 });
 
 // Sunucuyu başlat
-server.listen(PORT, () => {
-    console.log(`Sunucu http://localhost:${PORT} adresinde çalışıyor`);
+server.listen(PORT, '0.0.0.0', () => {
+    const localIp = getLocalIpAddress();
+    console.log('\n🎮 QR Kod Eşleştirme Oyunu Sunucusu Başlatıldı\n');
+    console.log(`📱 Mobil cihazınızdan erişmek için:`);
+    console.log(`   http://${localIp}:${PORT}\n`);
+    console.log(`💻 Bilgisayardan erişmek için:`);
+    console.log(`   http://localhost:${PORT}\n`);
+    console.log(`ℹ️  Her iki cihazın da aynı Wi-Fi ağında olduğundan emin olun.\n`);
 });
