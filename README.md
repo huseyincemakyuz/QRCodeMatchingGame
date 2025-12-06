@@ -48,18 +48,36 @@ http://localhost:3000
 
 ## 📱 Kullanım
 
-### Oyun Oluşturma
+### ⚠️ Önemli Not
+**Her iki cihazın da aynı Wi-Fi ağında olması gerekir!**
 
-1. Ana menüde "Oyun Oluştur" butonuna tıklayın
-2. Ekranda bir QR kod görünecek
-3. Arkadaşınızın bu QR kodu taratmasını bekleyin
+Sunucuyu başlattığınızda terminalde gösterilen IP adresini not alın:
+```
+📱 Mobil cihazınızdan erişmek için:
+   http://192.168.1.100:3000
+```
 
-### Oyuna Katılma
+### Oyun Oluşturma (Bilgisayardan)
 
-1. Ana menüde "QR Kod Tara" butonuna tıklayın
-2. Kamera izni verin
-3. Diğer oyuncunun QR kodunu kameranıza gösterin
-4. Otomatik olarak oyuna katılacaksınız
+1. Bilgisayarda tarayıcıyı açın: `http://localhost:3000`
+2. Ana menüde "Oyun Oluştur" butonuna tıklayın
+3. Ekranda bir QR kod görünecek
+4. Arkadaşınızın telefonla bu QR kodu taratmasını bekleyin
+
+### Oyuna Katılma (Telefondan)
+
+**Otomatik (QR Kod ile):**
+1. Telefonunuzda tarayıcıyı açın
+2. Terminalde gösterilen IP adresine gidin (örn: `http://192.168.1.100:3000`)
+3. "QR Kod Tara" butonuna tıklayın
+4. Kamera izni verin
+5. Bilgisayar ekranındaki QR kodu taratın
+6. Otomatik olarak oyuna katılacaksınız
+
+**Manuel:**
+1. Telefonunuzda tarayıcıyı açın
+2. Terminalde gösterilen IP adresine gidin (örn: `http://192.168.1.100:3000`)
+3. URL'e oyun ID'sini ekleyin: `http://192.168.1.100:3000?game=ABC123`
 
 ### Oyun Kuralları
 
@@ -128,9 +146,29 @@ Farklı bir port kullanmak için:
 PORT=8080 npm start
 ```
 
+## 🔧 Sorun Giderme
+
+### Telefon bağlanamıyor
+- Her iki cihazın da **aynı Wi-Fi ağında** olduğundan emin olun
+- Bilgisayarınızın güvenlik duvarını kontrol edin (port 3000'e izin verin)
+- Telefondan doğru IP adresine gittiğinizden emin olun (terminalde gösteriliyor)
+
+### QR kod okumada sorun
+- Tarayıcı kamera iznini verdiğinizden emin olun
+- Işıklı bir ortamda olduğunuzdan emin olun
+- QR kodu düzgün çerçeve içine alın
+
+### Güvenlik Duvarı Ayarları (Windows)
+Eğer telefon bağlanamıyorsa:
+```bash
+# PowerShell'de (Yönetici olarak çalıştırın)
+New-NetFirewallRule -DisplayName "Node Server" -Direction Inbound -LocalPort 3000 -Protocol TCP -Action Allow
+```
+
 ## 🔒 Güvenlik Notları
 
-- Üretim ortamında HTTPS kullanın (QR kod tarama için gerekli)
+- Sadece güvendiğiniz Wi-Fi ağlarında kullanın
+- Üretim ortamında HTTPS kullanın (QR kod tarama bazı tarayıcılarda gerektirir)
 - WebSocket bağlantılarını güvenli hale getirin (WSS)
 - Uygun CORS ayarları yapın
 
