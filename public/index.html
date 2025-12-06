@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Kod Eşleştirme Oyunu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Ana Menü -->
+        <div id="menu" class="screen active">
+            <h1>🎮 QR Kod Eşleştirme Oyunu</h1>
+            <p class="subtitle">İki oyuncu karşılıklı kart eşleştirme oyunu</p>
+            <div class="menu-buttons">
+                <button class="btn btn-primary" onclick="createGame()">
+                    <span class="icon">🎯</span>
+                    Oyun Oluştur
+                </button>
+                <button class="btn btn-secondary" onclick="showScanner()">
+                    <span class="icon">📷</span>
+                    QR Kod Tara
+                </button>
+            </div>
+        </div>
+
+        <!-- Oyun Oluşturma Ekranı -->
+        <div id="create-screen" class="screen">
+            <h2>Oyun Oluşturuldu!</h2>
+            <p>Arkadaşınız aşağıdaki QR kodu taratarak oyuna katılabilir</p>
+            <div id="qr-container"></div>
+            <p class="game-id">Oyun ID: <span id="game-id-display"></span></p>
+            <div class="waiting">
+                <div class="spinner"></div>
+                <p>Oyuncu bekleniyor...</p>
+            </div>
+            <button class="btn btn-secondary" onclick="backToMenu()">Geri</button>
+        </div>
+
+        <!-- QR Tarama Ekranı -->
+        <div id="scanner-screen" class="screen">
+            <h2>QR Kodu Tara</h2>
+            <div id="scanner-container"></div>
+            <button class="btn btn-secondary" onclick="stopScanner()">İptal</button>
+        </div>
+
+        <!-- Oyun Ekranı -->
+        <div id="game-screen" class="screen">
+            <div class="game-header">
+                <div class="player-info">
+                    <div class="player player-1">
+                        <span class="player-name" id="player1-name">Oyuncu 1</span>
+                        <span class="player-score" id="player1-score">0</span>
+                    </div>
+                    <div class="vs">VS</div>
+                    <div class="player player-2">
+                        <span class="player-name" id="player2-name">Oyuncu 2</span>
+                        <span class="player-score" id="player2-score">0</span>
+                    </div>
+                </div>
+                <div class="turn-indicator" id="turn-indicator">
+                    Sıra: <span id="current-turn"></span>
+                </div>
+            </div>
+
+            <div id="game-board" class="game-board">
+                <!-- Kartlar buraya dinamik olarak eklenecek -->
+            </div>
+
+            <button class="btn btn-secondary btn-small" onclick="leaveGame()">Oyundan Ayrıl</button>
+        </div>
+
+        <!-- Oyun Sonu Ekranı -->
+        <div id="game-over-screen" class="screen">
+            <h2>🎉 Oyun Bitti!</h2>
+            <div class="winner-display" id="winner-display"></div>
+            <div class="final-scores">
+                <div class="score-item">
+                    <span class="score-label" id="final-player1-name">Oyuncu 1</span>
+                    <span class="score-value" id="final-player1-score">0</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label" id="final-player2-name">Oyuncu 2</span>
+                    <span class="score-value" id="final-player2-score">0</span>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="backToMenu()">Ana Menüye Dön</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
