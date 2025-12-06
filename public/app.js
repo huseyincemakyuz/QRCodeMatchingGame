@@ -106,19 +106,20 @@ function createGame() {
 async function showCreateScreen() {
     showScreen('create-screen');
 
-    // Sunucunun IP adresini al
-    //let serverUrl = window.location.origin;  
-    const response = await fetch('/api/server-info');
-    const serverInfo = await response.json();
-    let serverUrl = serverInfo.url;
-    
-    try {
-        const response = await fetch('/api/server-info');
-        const serverInfo = await response.json();
-        serverUrl = serverInfo.url;
-    } catch (error) {
-        console.error('Sunucu bilgisi alınamadı, localhost kullanılıyor:', error);
+    // Sunucu URL'ini belirle
+    let serverUrl = window.location.origin;
+
+    // Eğer localhost veya yerel IP ise, API'den gerçek IP'yi al
+    if (window.location.hostname === 'localhost' || window.location.hostname.startsWith('192.168') || window.location.hostname.startsWith('10.')) {
+        try {
+            const response = await fetch('/api/server-info');
+            const serverInfo = await response.json();
+            serverUrl = serverInfo.url;
+        } catch (error) {
+            console.error('Sunucu bilgisi alınamadı, mevcut URL kullanılıyor:', error);
+        }
     }
+    // qresoyun.com veya diğer domain'ler için window.location.origin kullan
 
     // QR kod oluştur
     const qrContainer = document.getElementById('qr-container');
@@ -354,6 +355,15 @@ function showScreen(screenId) {
 window.addEventListener('load', () => {
     // WebSocket bağlantısını kur
     connectWebSocket();
+
+    // Domain bilgisini göster (qresoyun.com veya diğer public domain'ler için)
+    const hostname = window.location.hostname;
+    if (hostname !== 'localhost' && !hostname.startsWith('192.168') && !hostname.startsWith('10.') && !hostname.startsWith('127.')) {
+        const domainInfo = document.getElementById('domain-info');
+        if (domainInfo) {
+            domainInfo.style.display = 'block';
+        }
+    }
 
     // URL'de oyun ID'si varsa otomatik katıl
     const urlParams = new URLSearchParams(window.location.search);

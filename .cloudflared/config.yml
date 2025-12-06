@@ -1,0 +1,9 @@
+tunnel: qr-eslestirme-oyunu
+credentials-file: /home/user/deneme/.cloudflared/credentials.json
+
+ingress:
+  - hostname: qresoyun.com
+    service: http://localhost:3000
+  - hostname: www.qresoyun.com
+    service: http://localhost:3000
+  - service: http_status:404

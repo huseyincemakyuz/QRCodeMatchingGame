@@ -1,1 +1,4 @@
 node_modules
+.cloudflared/credentials.json
+.cloudflared/*.json
+.env
