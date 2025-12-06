@@ -200,6 +200,25 @@ cloudflared tunnel --config .cloudflared/config.yml run qr-eslestirme-oyunu
 
 Artık oyununuza **https://qresoyun.com** adresinden dünyanın her yerinden erişilebilir! 🌍
 
+#### 6. Nasıl Oynanır (qresoyun.com üzerinden)
+
+**Oyuncu 1 (Oyun Oluşturan):**
+1. https://qresoyun.com adresine gidin
+2. "Oyun Oluştur" butonuna tıklayın
+3. QR kodu ekranda gösterilecek
+
+**Oyuncu 2 (Katılan):**
+1. Telefonunuzdan https://qresoyun.com adresine gidin
+2. "QR Kod Tara" butonuna tıklayın
+3. Oyuncu 1'in ekranındaki QR kodu taratın
+4. Otomatik olarak oyuna katılacaksınız!
+
+**Özellikler:**
+- ✅ HTTPS ile güvenli bağlantı
+- ✅ WSS (Secure WebSocket) ile gerçek zamanlı iletişim
+- ✅ Dünya çapında erişim
+- ✅ Mobil cihazlardan QR kod tarama tam destekli
+
 ### Diğer Seçenekler
 
 **ngrok (Hızlı Test):**
