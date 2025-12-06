@@ -107,7 +107,11 @@ async function showCreateScreen() {
     showScreen('create-screen');
 
     // Sunucunun IP adresini al
-    let serverUrl = window.location.origin;
+    //let serverUrl = window.location.origin;  
+    const response = await fetch('/api/server-info');
+    const serverInfo = await response.json();
+    let serverUrl = serverInfo.url;
+    
     try {
         const response = await fetch('/api/server-info');
         const serverInfo = await response.json();
