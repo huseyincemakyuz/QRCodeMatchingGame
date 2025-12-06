@@ -137,6 +137,78 @@ deneme/
    - Kazanan belirlenir
    - Oyuncular ana menüye dönebilir
 
+## 🌐 İnternetten Erişim (Uzaktaki Arkadaşlarla Oynama)
+
+### Cloudflare Tunnel ile qresoyun.com Üzerinden Yayın
+
+Oyununuz **qresoyun.com** domain'i ile internete açılabilir!
+
+#### 1. Cloudflared Kurulumu
+
+**Linux/Mac:**
+```bash
+# İndir ve kur
+curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb -o cloudflared.deb
+sudo dpkg -i cloudflared.deb
+```
+
+**Windows:**
+[https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/) adresinden indirin.
+
+#### 2. Cloudflare ile Giriş Yapın
+
+```bash
+cloudflared login
+```
+
+Bu komut tarayıcıda bir sayfa açar, Cloudflare hesabınıza giriş yapın.
+
+#### 3. Tunnel Oluşturun
+
+```bash
+cloudflared tunnel create qr-eslestirme-oyunu
+```
+
+Bu komut bir `credentials.json` dosyası oluşturur. Dosyayı `.cloudflared/` klasörüne taşıyın:
+
+```bash
+mkdir -p .cloudflared
+mv ~/.cloudflared/*.json .cloudflared/credentials.json
+```
+
+#### 4. DNS Kaydı Ekleyin
+
+```bash
+cloudflared tunnel route dns qr-eslestirme-oyunu qresoyun.com
+cloudflared tunnel route dns qr-eslestirme-oyunu www.qresoyun.com
+```
+
+#### 5. Oyunu Başlatın
+
+```bash
+./start-tunnel.sh
+```
+
+Veya manuel olarak:
+```bash
+# Terminal 1: Node.js sunucusu
+npm start
+
+# Terminal 2: Cloudflare Tunnel
+cloudflared tunnel --config .cloudflared/config.yml run qr-eslestirme-oyunu
+```
+
+Artık oyununuza **https://qresoyun.com** adresinden dünyanın her yerinden erişilebilir! 🌍
+
+### Diğer Seçenekler
+
+**ngrok (Hızlı Test):**
+```bash
+npm start
+# Başka terminalde:
+ngrok http 3000
+```
+
 ## 🌐 Port Yapılandırması
 
 Varsayılan port: `3000`
