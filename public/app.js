@@ -13,34 +13,38 @@ const EMOJIS = ['🍎', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓', '🍒', 
 
 // WebSocket sunucusuna bağlan
 function connectWebSocket() {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.host}`;
+    return new Promise((resolve, reject) => {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl = `${protocol}//${window.location.host}`;
 
-    ws = new WebSocket(wsUrl);
+        ws = new WebSocket(wsUrl);
 
-    ws.onopen = () => {
-        console.log('WebSocket bağlantısı kuruldu');
-    };
+        ws.onopen = () => {
+            console.log('WebSocket bağlantısı kuruldu');
+            resolve();
+        };
 
-    ws.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        handleMessage(data);
-    };
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            handleMessage(data);
+        };
 
-    ws.onerror = (error) => {
-        console.error('WebSocket hatası:', error);
-    };
+        ws.onerror = (error) => {
+            console.error('WebSocket hatası:', error);
+            reject(error);
+        };
 
-    ws.onclose = () => {
-        console.log('WebSocket bağlantısı kapandı');
-        // Bağlantı kesilirse ana menüye dön
-        setTimeout(() => {
-            if (!ws || ws.readyState === WebSocket.CLOSED) {
-                alert('Sunucu bağlantısı kesildi');
-                backToMenu();
-            }
-        }, 1000);
-    };
+        ws.onclose = () => {
+            console.log('WebSocket bağlantısı kapandı');
+            // Bağlantı kesilirse ana menüye dön
+            setTimeout(() => {
+                if (!ws || ws.readyState === WebSocket.CLOSED) {
+                    alert('Sunucu bağlantısı kesildi');
+                    backToMenu();
+                }
+            }, 1000);
+        };
+    });
 }
 
 // Mesajları işle
@@ -91,12 +95,15 @@ function handleMessage(data) {
 }
 
 // Oyun oluştur
-function createGame() {
+async function createGame() {
     if (!ws || ws.readyState !== WebSocket.OPEN) {
-        connectWebSocket();
-        setTimeout(() => {
+        try {
+            await connectWebSocket();
             ws.send(JSON.stringify({ type: 'createGame' }));
-        }, 500);
+        } catch (error) {
+            console.error('Bağlantı hatası:', error);
+            alert('Sunucuya bağlanılamadı. Lütfen internet bağlantınızı kontrol edin.');
+        }
     } else {
         ws.send(JSON.stringify({ type: 'createGame' }));
     }
@@ -190,15 +197,19 @@ function stopScanner() {
 }
 
 // Oyuna katıl
-function joinGame(gameIdToJoin) {
+async function joinGame(gameIdToJoin) {
     if (!ws || ws.readyState !== WebSocket.OPEN) {
-        connectWebSocket();
-        setTimeout(() => {
+        try {
+            await connectWebSocket();
             ws.send(JSON.stringify({
                 type: 'joinGame',
                 gameId: gameIdToJoin
             }));
-        }, 500);
+        } catch (error) {
+            console.error('Bağlantı hatası:', error);
+            alert('Sunucuya bağlanılamadı. Lütfen internet bağlantınızı kontrol edin.');
+            backToMenu();
+        }
     } else {
         ws.send(JSON.stringify({
             type: 'joinGame',
@@ -352,10 +363,7 @@ function showScreen(screenId) {
 }
 
 // Sayfa yüklendiğinde
-window.addEventListener('load', () => {
-    // WebSocket bağlantısını kur
-    connectWebSocket();
-
+window.addEventListener('load', async () => {
     // Domain bilgisini göster (qresoyun.com veya diğer public domain'ler için)
     const hostname = window.location.hostname;
     if (hostname !== 'localhost' && !hostname.startsWith('192.168') && !hostname.startsWith('10.') && !hostname.startsWith('127.')) {
@@ -370,8 +378,19 @@ window.addEventListener('load', () => {
     const gameIdFromUrl = urlParams.get('game');
 
     if (gameIdFromUrl) {
-        setTimeout(() => {
+        // Önce WebSocket bağlantısını kur, sonra oyuna katıl
+        try {
+            await connectWebSocket();
+            console.log('QR koddan oyuna katılınıyor:', gameIdFromUrl);
             joinGame(gameIdFromUrl);
-        }, 500);
+        } catch (error) {
+            console.error('WebSocket bağlantı hatası:', error);
+            alert('Sunucuya bağlanılamadı. Lütfen sayfayı yenileyin.');
+        }
+    } else {
+        // Normal menü için WebSocket bağlantısını kur
+        connectWebSocket().catch(error => {
+            console.error('WebSocket bağlantı hatası:', error);
+        });
     }
 });
